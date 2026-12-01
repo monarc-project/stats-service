@@ -60,22 +60,20 @@ def threat_average_on_date(threats_stats, processor_params=None) -> list:
                 averages_per_days[str(elem["uuid"])][str(stats.date)], "send", None, {}
             )
             dict_recursive_walk(averages[str(elem["uuid"])], "send", None, {})
-            averages_per_days[str(elem["uuid"])][str(stats.date)][
-                "count"
-            ] = averages_per_days[str(elem["uuid"])][str(stats.date)]["count"].send(
-                float(elem["count"])
+            averages_per_days[str(elem["uuid"])][str(stats.date)]["count"] = (
+                averages_per_days[str(elem["uuid"])][str(stats.date)]["count"].send(
+                    float(elem["count"])
+                )
             )
-            averages_per_days[str(elem["uuid"])][str(stats.date)][
-                "maxRisk"
-            ] = averages_per_days[str(elem["uuid"])][str(stats.date)]["maxRisk"].send(
-                float(elem["maxRisk"])
+            averages_per_days[str(elem["uuid"])][str(stats.date)]["maxRisk"] = (
+                averages_per_days[str(elem["uuid"])][str(stats.date)]["maxRisk"].send(
+                    float(elem["maxRisk"])
+                )
             )
-            averages_per_days[str(elem["uuid"])][str(stats.date)][
-                "averageRate"
-            ] = averages_per_days[str(elem["uuid"])][str(stats.date)][
-                "averageRate"
-            ].send(
-                float(elem["averageRate"])
+            averages_per_days[str(elem["uuid"])][str(stats.date)]["averageRate"] = (
+                averages_per_days[str(elem["uuid"])][str(stats.date)][
+                    "averageRate"
+                ].send(float(elem["averageRate"]))
             )
             averages[str(elem["uuid"])]["count"] = averages[str(elem["uuid"])][
                 "count"
@@ -194,12 +192,10 @@ def risk_averages(risks_stats, processor_params=None):
             for level in risk["informational"]:
                 # print(level)
                 # print(level['value'])
-                result[current_or_residual]["informational"][
-                    level["level"]
-                ] = generators[current_or_residual]["informational"][
-                    level["level"]
-                ].send(
-                    level["value"]
+                result[current_or_residual]["informational"][level["level"]] = (
+                    generators[current_or_residual]["informational"][
+                        level["level"]
+                    ].send(level["value"])
                 )
 
             for level in risk["operational"]:

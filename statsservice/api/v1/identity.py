@@ -20,7 +20,6 @@ from statsservice.models import Client
 from statsservice.models.client import ROLE_ADMIN
 from statsservice.models.client import ROLE_USER
 
-
 Principal(current_app)
 login_manager = LoginManager()
 login_manager.init_app(current_app)

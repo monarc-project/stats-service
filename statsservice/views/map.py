@@ -9,7 +9,6 @@ import statsservice.lib.processors
 from statsservice.models import Client
 from statsservice.models import Stats
 
-
 # stats_bp: blueprint for public only routes which returns different kind of statistics
 map_bp = Blueprint("map_bp", __name__, url_prefix="/map")
 

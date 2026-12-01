@@ -4,8 +4,6 @@ from datetime import date
 from itertools import groupby
 from operator import attrgetter
 from typing import Any
-from typing import Dict
-from typing import Optional
 from urllib.parse import urljoin
 
 import click
@@ -18,7 +16,6 @@ from statsservice.bootstrap import db
 from statsservice.lib.utils import dict_hash
 from statsservice.models import Client
 from statsservice.models import Stats
-
 
 logger = logging.getLogger(__name__)
 
@@ -101,8 +98,8 @@ def stats_remove_duplicate(type, nb_month, yes) -> None:
     elems_per_anr = [list(g) for k, g in groupby(elems, attrgetter("anr"))]
 
     for elems in elems_per_anr:
-        previous_date: Optional[date] = None
-        previous_data: Optional[Dict[str, Any]] = None
+        previous_date: date | None = None
+        previous_data: dict[str, Any] | None = None
         sorted_elems = sorted(elems, key=lambda x: x[4])
         for *b, data, stats_date in sorted_elems:
             # print(b, end=" "), print(stats_date)
@@ -174,9 +171,11 @@ def stats_push(local_client_uuid, remote_token, date_from, date_to):
         print("Error: --date-from option must be before --date-to.")
 
     headers = {
-        "X-API-KEY": remote_token
-        if remote_token
-        else application.config.get("REMOTE_STATS_TOKEN", ""),
+        "X-API-KEY": (
+            remote_token
+            if remote_token
+            else application.config.get("REMOTE_STATS_TOKEN", "")
+        ),
         "content-type": "application/json",
     }
 

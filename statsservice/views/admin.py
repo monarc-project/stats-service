@@ -10,7 +10,6 @@ from flask_login import login_required
 from statsservice.bootstrap import application
 from statsservice.views.common import admin_permission
 
-
 # stats_bp: blueprint for
 admin_bp = Blueprint("admin_bp", __name__, url_prefix="/admin")
 

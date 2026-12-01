@@ -36,9 +36,7 @@ Type: {}
 Date: {}
 Data: {}
 Created at: {}
-""".format(
-            self.client.name, self.anr, self.type, self.date, self.data, self.created_at
-        )
+""".format(self.client.name, self.anr, self.type, self.date, self.data, self.created_at)
 
     def _asdict(self):
         return {

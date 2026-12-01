@@ -10,7 +10,6 @@ from flask import request
 import statsservice.lib.processors
 from statsservice.models import Stats
 
-
 # stats_bp: blueprint for public only routes which returns different kind of statistics
 stats_bp = Blueprint("stats_bp", __name__, url_prefix="/stats")
 

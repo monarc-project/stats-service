@@ -2,7 +2,6 @@
 from .client import Client
 from .stats import Stats
 
-
 __all__ = ["Client", "Stats"]
 
 from sqlalchemy.engine import reflection

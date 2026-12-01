@@ -16,7 +16,6 @@ from statsservice.bootstrap import application
 from statsservice.bootstrap import db
 from statsservice.models import Client
 
-
 logger = logging.getLogger(__name__)
 
 client_ns = Namespace("client", description="client related operations")

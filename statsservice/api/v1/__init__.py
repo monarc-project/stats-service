@@ -6,7 +6,6 @@ from flask_restx import Api
 from statsservice.bootstrap import application
 from statsservice.bootstrap import db
 
-
 api_blueprint = Blueprint("api", __name__, url_prefix="/api/v1")
 
 

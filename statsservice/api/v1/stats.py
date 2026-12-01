@@ -2,7 +2,6 @@
 import logging
 from datetime import date
 from typing import Any
-from typing import Dict
 
 import sqlalchemy.exc
 from dateutil.relativedelta import relativedelta
@@ -22,7 +21,6 @@ from statsservice.api.v1.common import stats_params_model
 from statsservice.api.v1.common import uuid_type
 from statsservice.bootstrap import db
 from statsservice.models import Stats
-
 
 logger = logging.getLogger(__name__)
 
@@ -143,7 +141,7 @@ class StatsList(Resource):
             if date_to is None:
                 date_to = date.today().strftime("%Y-%m-%d")
 
-        result: Dict[str, Any] = {
+        result: dict[str, Any] = {
             "data": [],
             "metadata": {"count": 0, "offset": offset, "limit": limit},
         }
@@ -201,7 +199,7 @@ class StatsList(Resource):
     @auth_func
     def post(self):
         """Create a new stats"""
-        result: Dict[Any, Any] = {
+        result: dict[Any, Any] = {
             "data": [],
             "metadata": {"count": 0, "offset": 0, "limit": 0},
         }

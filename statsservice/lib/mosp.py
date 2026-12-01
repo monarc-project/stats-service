@@ -10,7 +10,6 @@ import pymosp
 
 from statsservice.bootstrap import application
 
-
 MOSP_API_ENDPOINT = urljoin(application.config["MOSP_URL"], "/api/v2/")
 
 
