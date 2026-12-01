@@ -2,16 +2,17 @@
 
 #
 # Install the Stats service with its dependencies and enable a new systemd service.
+# Requires Ubuntu 26.04, whose default Python is 3.14.
 #
 
+set -euo pipefail
+umask 0077
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 NC='\033[0m' # No Color
 
-ME=`whoami`
-
-PYTHON_VERSION='3.9.0'
+ME="$(id -un)"
 
 STATS_PATH="/home/$ME/stats-service"
 STATS_HOST='0.0.0.0'
@@ -23,41 +24,19 @@ STATS_SECRET_KEY="$(openssl rand -hex 32)"
 
 
 # Installation of dependencies
-sudo apt-get -y install postgresql python3-pip python3-venv
-sudo update-alternatives --install /usr/bin/python python /usr/bin/python2 10
-sudo update-alternatives --install /usr/bin/python python /usr/bin/python3 20
+sudo apt-get update
+sudo apt-get -y install postgresql python3.14 python3.14-venv python3-poetry git npm
 sudo -u postgres psql -c "CREATE USER $STATS_DB_USER WITH PASSWORD '$STATS_DB_PASSWORD';"
-sudo -u postgres psql -c "ALTER USER $STATS_DB_USER WITH SUPERUSER;"
-
-
-# Installation of a recent Python with pyenv
-# Prerequisites to build Python
-sudo apt-get -y install make build-essential libssl-dev zlib1g-dev libbz2-dev \
-libreadline-dev libsqlite3-dev wget curl llvm libncurses5-dev libncursesw5-dev \
-xz-utils tk-dev libffi-dev liblzma-dev python-openssl
-# Installation of pyenv
-curl https://pyenv.run | bash
-# Use the latest version of Python
-pyenv install $PYTHON_VERSION
-pyenv global $PYTHON_VERSION
-
-
-# Installation of Poetry
-cd ~
-curl -sSL https://raw.githubusercontent.com/python-poetry/poetry/master/get-poetry.py | python
-echo  'export PATH="$PATH:$HOME/.poetry/bin"' >> ~/.bashrc
-source ~/.bashrc
-source $HOME/.poetry/env
+sudo -u postgres psql -c "CREATE DATABASE $STATS_DB_NAME OWNER $STATS_DB_USER;"
 
 
 # Retrieve source code of stats-service
-git clone https://github.com/monarc-project/stats-service $STATS_PATH
-cd $STATS_PATH
-npm install
-poetry install --only main
-
-echo  'export STATS_CONFIG=production.py' >> ~/.bashrc
-source ~/.bashrc
+git clone https://github.com/monarc-project/stats-service "$STATS_PATH"
+cd "$STATS_PATH"
+npm ci
+poetry env use /usr/bin/python3.14
+poetry install --only main --no-interaction
+poetry run pybabel compile -d statsservice/translations
 
 
 # Create the configuration file
@@ -95,9 +74,10 @@ EOF"
 
 # Initializes the database
 export STATS_CONFIG=production.py
+export FLASK_APP=app.py
 
-poetry run flask db_create
 poetry run flask db_init
+poetry run flask db stamp head
 poetry run flask client_create --name ADMIN --role admin
 
 
@@ -113,10 +93,11 @@ Environment=LANG=en_US.UTF-8
 Environment=LC_ALL=en_US.UTF-8
 Environment=FLASK_DEBUG=0
 Environment=STATS_CONFIG=production.py
+Environment=FLASK_APP=app.py
 Environment=FLASK_RUN_HOST=$STATS_HOST
 Environment=FLASK_RUN_PORT=$STATS_PORT
 WorkingDirectory=$STATS_PATH
-ExecStart=/home/$ME/.pyenv/shims/python /home/$ME/.poetry/bin/poetry run flask run
+ExecStart=/usr/bin/poetry run gunicorn --bind $STATS_HOST:$STATS_PORT app:application
 Restart=always
 
 [Install]

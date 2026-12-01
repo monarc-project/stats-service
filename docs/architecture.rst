@@ -63,6 +63,9 @@ Service inside the environment.
 However, if you want to expose this internal component, this can be done by setting
 ``X-Forwarded-Prefix`` in a VirtualHost (on the back office server). For example:
 
+Use mod_wsgi compiled for Python 3.14 and replace the example virtual environment
+path with the output of ``poetry env info --path``.
+
 .. code-block:: apacheconf
 
     <VirtualHost *:80>
@@ -70,7 +73,7 @@ However, if you want to expose this internal component, this can be done by sett
         ServerAdmin info@nc3.lu
 
         DocumentRoot /var/lib/monarc/stats-service
-        WSGIDaemonProcess statsservice user=www-data group=www-data threads=5 python-home=/home/ansible/.cache/pypoetry/virtualenvs/statsservice-KKeyDYL6-py3.8 python-path=/var/lib/monarc/stats-service/
+        WSGIDaemonProcess statsservice user=www-data group=www-data threads=5 python-home=/path/to/stats-service-venv python-path=/var/lib/monarc/stats-service/
         WSGIScriptAlias / /var/lib/monarc/stats-service/webserver.wsgi
 
         <Directory /var/lib/monarc/stats-service>

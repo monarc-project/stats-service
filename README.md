@@ -41,6 +41,12 @@ procedure are described.
 
 ## Quick deployment
 
+The source installation and application image use Python 3.14. On Ubuntu 26.04,
+select `/usr/bin/python3.14` with `poetry env use`, then install from the committed
+lock using `poetry install --only main`. Run the locked Gunicorn server for a
+production source deployment. Older releases require their own compatible Python
+environment; upgrade this service's code and dependencies together.
+
 ```bash
 $ git clone https://github.com/monarc-project/stats-service
 $ cd stats-service/

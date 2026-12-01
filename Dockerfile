@@ -1,10 +1,10 @@
-ARG PYTHON_VERSION=3.10-slim-buster
-ARG NODE_VERSION=18-bullseye
+ARG PYTHON_VERSION=3.14-slim-trixie
+ARG NODE_VERSION=24-bookworm-slim
 
-FROM node:$NODE_VERSION as node_modules
+FROM node:$NODE_VERSION AS node_modules
 WORKDIR /opt
 COPY package.json package-lock.json /opt/
-RUN mkdir -p node_modules && npm install --ignore-scripts
+RUN npm ci --ignore-scripts
 
 FROM python:$PYTHON_VERSION
 
@@ -22,8 +22,7 @@ WORKDIR /app
 
 COPY requirements.txt /app/
 
-RUN pip install gunicorn[gevent]
-RUN pip install -r requirements.txt
+RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 
 COPY statsservice/ /app/statsservice/
 COPY contrib/ /app/contrib/
@@ -46,4 +45,4 @@ ENV STATS_CONFIG=docker.py
 VOLUME [ "/app/var" ]
 
 EXPOSE 5000
-CMD ./entrypoint.sh
+CMD ["./entrypoint.sh"]

@@ -57,10 +57,14 @@ application = Flask(__name__, instance_relative_config=True)
 # Load the appropriate configuration
 TESTING = os.environ.get("testing", "") == "actions"
 if TESTING:
-    # Testing on GitHub Actions
-    application.config[
-        "SQLALCHEMY_DATABASE_URI"
-    ] = "postgresql://statsservice:password@localhost:5432/statsservice"
+    # Keep application defaults when testing the complete API and CLI, while
+    # always selecting the dedicated test database.
+    application.config.from_object("instance.config.ProductionConfig")
+    application.config["TESTING"] = True
+    application.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
+        "STATSSERVICE_TEST_DATABASE_URI",
+        "postgresql://statsservice:password@localhost:5432/statsservice",
+    )
 elif os.environ.get("STATS_CONFIG", ""):
     # if a specific configuration is provided by the user
     # this does not works with mod_wsgi
@@ -91,10 +95,6 @@ migrate = Migrate(application, db)
 
 
 # Internationalization
-babel = Babel(application)
-
-
-@babel.localeselector
 def get_locale():
     # if a user is logged in, use the locale from the user settings
     # user = getattr(g, 'user', None)
@@ -104,6 +104,9 @@ def get_locale():
     # header the browser transmits.  We support de/fr/en in this
     # example.  The best match wins.
     return request.accept_languages.best_match(["fr", "en"])
+
+
+babel = Babel(application, locale_selector=get_locale)
 
 
 application.jinja_env.filters["datetime"] = format_datetime

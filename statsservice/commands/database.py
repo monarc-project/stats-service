@@ -33,4 +33,4 @@ def db_init():
     try:
         models.db_init(db)
     except Exception as e:
-        print(e)
+        raise click.ClickException(str(e)) from e

@@ -1,55 +1,43 @@
+import os
+
 import pytest
 
-from statsservice.bootstrap import application
-from statsservice.bootstrap import db as _db
+os.environ["testing"] = "actions"
+
+from statsservice.bootstrap import application  # noqa: E402
+from statsservice.bootstrap import db as _db  # noqa: E402
 
 
 @pytest.fixture(scope="session")
-def app(request):
+def app():
     """Session-wide test `Flask` application."""
-    app = application
+    application.config["ACTIVE_BLUEPRINTS"] = ["stats_bp", "admin_bp", "root_bp"]
+    from app import application as app
 
-    # Establish an application context before running the tests.
-    ctx = app.app_context()
-    ctx.push()
+    app.config["TESTING"] = True
 
-    def teardown():
-        ctx.pop()
-
-    request.addfinalizer(teardown)
     return app
 
 
 @pytest.fixture(scope="session")
-def db(app, request):
+def db(app):
     """Session-wide test database."""
 
-    def teardown():
+    with app.app_context():
+        _db.create_all()
+    yield _db
+    with app.app_context():
+        _db.session.remove()
         _db.drop_all()
-
-    _db.app = app
-    # _db.init_app(_db.app)
-    _db.create_all()
-
-    request.addfinalizer(teardown)
-    return _db
 
 
 @pytest.fixture(scope="function")
-def session(db, request):
+def session(app, db):
     """Creates a new database session for a test."""
-    connection = db.engine.connect()
-    transaction = connection.begin()
-
-    options = dict(bind=connection, binds={})
-    session = db._make_scoped_session(options=options)
-
-    db.session = session
-
-    def teardown():
-        transaction.rollback()
-        connection.close()
-        session.remove()
-
-    request.addfinalizer(teardown)
-    return session
+    with app.app_context():
+        yield db.session
+        db.session.rollback()
+        for table in reversed(db.metadata.sorted_tables):
+            db.session.execute(table.delete())
+        db.session.commit()
+        db.session.remove()

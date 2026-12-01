@@ -6,9 +6,28 @@ Before starting to contribute please install the Git hook scripts:
 ```bash
 $ git clone https://github.com/monarc-project/stats-service
 $ cd stats-service/
+$ poetry env use python3.14
 $ poetry install
-$ pre-commit install
+$ poetry run pre-commit install
 ```
+
+After changing Python dependencies, regenerate `poetry.lock` with `poetry lock`
+and export `requirements.txt` with Poetry's `poetry-plugin-export` plugin:
+`poetry export --only main -f requirements.txt -o requirements.txt`. Keep the
+exported hashes; the application image installs these exact runtime packages.
+
+Tests require a disposable PostgreSQL database. Run `poetry run pytest`; the
+default test database is `statsservice` on localhost with user `statsservice`
+and password `password`. Set `STATSSERVICE_TEST_DATABASE_URI` to use a different
+test database. The suite creates and drops its tables, so never select a database
+containing data you need to keep.
+
+Optional Docker checks use `STATSSERVICE_IMAGE_TESTS=1 poetry run pytest
+tests/test_images.py`. Build the standalone image as
+`monarc-stats-python314:local` and FrontOffice's `Dockerfile.stats` as
+`monarc-stats-ubuntu2604:local` first, or select other images with
+`STATSSERVICE_TEST_IMAGE` and `STATSSERVICE_TEST_FO_IMAGE`. These tests use
+disposable containers and databases, not the running development stack.
 
 Feel free to fork the code, play with it, make some patches and send us the pull
 requests.

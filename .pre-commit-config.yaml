@@ -1,20 +1,20 @@
 repos:
   - repo: https://github.com/asottile/pyupgrade
-    rev: v2.31.1
+    rev: v3.22.0
     hooks:
       - id: pyupgrade
-        args: ["--py37-plus"]
+        args: ["--py314-plus"]
   - repo: https://github.com/asottile/reorder_python_imports
-    rev: v3.0.1
+    rev: v3.19.0
     hooks:
       - id: reorder-python-imports
         additional_dependencies: ["setuptools>60.9"]
   - repo: https://github.com/psf/black
-    rev: 22.3.0
+    rev: 26.10.1
     hooks:
       - id: black
   - repo: https://github.com/PyCQA/flake8
-    rev: 7.0.0
+    rev: 7.5.0
     hooks:
       - id: flake8
         additional_dependencies:
@@ -28,7 +28,7 @@ repos:
       - id: trailing-whitespace
       - id: end-of-file-fixer
   - repo: https://github.com/pypa/pip-audit
-    rev: v2.7.1
+    rev: v2.10.1
     hooks:
       -   id: pip-audit
           args: ["--ignore-vuln", "PYSEC-2022-203"]

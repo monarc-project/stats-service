@@ -7,7 +7,7 @@ Prerequisites
 Generally speaking, requirements are the following:
 
 - A GNU/Linux distribution (tested on Debian and Ubuntu);
-- Python: version >= 3.8 (preferably use `pyenv <https://github.com/pyenv/pyenv>`_)
+- Python: version 3.14 (the default on Ubuntu 26.04)
   and a dependency manager (for example `Poetry <https://python-poetry.org>`_);
 - A PostgreSQL server >= 12.x: persistent storage.
 
@@ -36,32 +36,28 @@ Creation of a PostgreSQL user:
 .. code-block:: bash
 
     $ sudo apt install postgresql
-    $ sudo -u postgres createuser <username>
-    $ sudo -u postgres psql
-    psql (11.2 (Ubuntu 11.2-1))
-    Type "help" for help.
-    postgres=# ALTER USER <username> WITH encrypted password '<password>';
-    postgres=# ALTER USER <username> WITH SUPERUSER;
-    ALTER ROLE
-    postgres-# \q
+    $ sudo -u postgres createuser --pwprompt <username>
+    $ sudo -u postgres createdb --owner=<username> statsservice
 
 The user name and password chosen must be specified later in the configuration file.
 Get the source code and install the software:
 
 .. code-block:: bash
 
-    $ sudo apt install python3-pip python3-venv
-    $ curl -sSL https://install.python-poetry.org | python3 -
+    $ sudo apt install python3.14 python3.14-venv python3-poetry npm
 
     $ git clone https://github.com/monarc-project/stats-service
     $ cd stats-service/
-    $ npm install
+    $ npm ci
     $ cp instance/production.py.cfg instance/production.py  # configure appropriately
-    $ poetry install --only main # install the application
+    $ poetry env use /usr/bin/python3.14
+    $ poetry install --only main # install the locked application and Gunicorn
+    $ poetry run pybabel compile -d statsservice/translations
+    $ export FLASK_APP=app.py
     $ export STATS_CONFIG=production.py
-    $ poetry run flask db_create # database creation
     $ poetry run flask db_init # database initialization
-    $ poetry run flask run --debug
+    $ poetry run flask db stamp head # fresh databases only; existing databases use db upgrade
+    $ poetry run gunicorn --bind 127.0.0.1:5000 app:application
 
 
 For production you should use `Gunicorn <https://gunicorn.org>`_ or ``mod_wsgi``.
@@ -271,7 +267,7 @@ create a file ``/etc/systemd/system/statsservice.service`` with the following co
     User=monarc
     Environment=STATS_CONFIG=production.py
     WorkingDirectory=/home/monarc/stats-service
-    ExecStart=/home/monarc/.poetry/bin/poetry run flask run
+    ExecStart=/usr/bin/poetry run gunicorn --bind 127.0.0.1:5000 app:application
     Restart=always
 
     [Install]
@@ -370,6 +366,9 @@ Connect to the session:
 mod_wsgi Apache module
 ~~~~~~~~~~~~~~~~~~~~~~
 
+Use a mod_wsgi build for Python 3.14. Replace ``/path/to/stats-service-venv``
+in the examples with the output of ``poetry env info --path``.
+
 Create a file ``/etc/apache2/sites-available/statsservice.monarc.lu.conf``
 with a content similar to:
 
@@ -382,7 +381,7 @@ with a content similar to:
             ServerAdmin webmaster@localhost
             DocumentRoot /home/monarc/stats-service
 
-            WSGIDaemonProcess statsservice user=www-data group=www-data threads=5 python-home=/home/ansible/.cache/pypoetry/virtualenvs/statsservice-KKeyDYL6-py3.8 python-path=/var/lib/monarc/stats-service/
+            WSGIDaemonProcess statsservice user=www-data group=www-data threads=5 python-home=/path/to/stats-service-venv python-path=/var/lib/monarc/stats-service/
             WSGIScriptAlias / /home/monarc/stats-service/webserver.wsgi
 
             <Directory /home/monarc/stats-service>
@@ -415,7 +414,7 @@ And a file:
     $ cat stats-service/webserver.wsgi
     #! /usr/bin/env python
 
-    python_home = '/home/ansible/.cache/pypoetry/virtualenvs/statsservice-KKeyDYL6-py3.8'
+    python_home = '/path/to/stats-service-venv'
 
     activate_this = python_home + '/bin/activate_this.py'
     with open(activate_this) as file_:
