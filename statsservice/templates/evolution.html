@@ -91,7 +91,9 @@
   </div>
 </div>
 <script>
-    SITE_ROOT = "{{ config['INSTANCE_URL'] }}";
-    drawEvolutionChart();
+    drawEvolutionChart({
+      threats: {{ url_for('stats_bp.threats', processor='threat_average_on_date', days=180) | tojson }},
+      vulnerabilities: {{ url_for('stats_bp.vulnerabilities', processor='vulnerability_average_on_date', days=180) | tojson }}
+    });
 </script>
 {% endblock %}

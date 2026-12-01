@@ -4,6 +4,7 @@
   "description": "Stats Service for MONARC.",
   "private": true,
   "scripts": {
+    "test": "node --test tests/dashboard.test.cjs",
     "postinstall": "cd statsservice/static/ ; ln -sf ../../node_modules npm_components"
   },
   "author": "Cédric Bonhomme <cedric@cedricbonhomme.org> (https://cedricbonhomme.org)",
@@ -20,7 +21,6 @@
     "chartjs-adapter-moment": "^1.0.1",
     "d3-scale-chromatic": "^3.0.0",
     "leaflet": "^1.9.4",
-    "lodash.clonedeep": "^4.5.0",
     "moment": "^2.30.1"
   },
   "engines": {

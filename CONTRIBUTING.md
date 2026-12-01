@@ -22,6 +22,10 @@ and password `password`. Set `STATSSERVICE_TEST_DATABASE_URI` to use a different
 test database. The suite creates and drops its tables, so never select a database
 containing data you need to keep.
 
+Run `npm ci` and `npm test` for the dashboard JavaScript regressions. These
+execute the installed Chart.js browser distribution without Node.js module
+globals and check empty-database chart initialization and evolution request URLs.
+
 Optional Docker checks use `STATSSERVICE_IMAGE_TESTS=1 poetry run pytest
 tests/test_images.py`. Build the standalone image as
 `monarc-stats-python314:local` and FrontOffice's `Dockerfile.stats` as

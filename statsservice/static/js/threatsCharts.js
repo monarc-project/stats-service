@@ -24,7 +24,7 @@ function drawThreatsChart() {
       }
   };
 
-  let config = cloneDeep(config_base_bar_chart);
+  let config = Chart.helpers.clone(config_base_bar_chart);
   config.options.onClick = specificOptions.onClick;
 
   fetch("stats/threats.json?processor=threat_average_on_date&last_stats=1", {

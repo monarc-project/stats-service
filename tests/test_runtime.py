@@ -1,5 +1,9 @@
+import json
+import re
 import uuid
 from datetime import date
+from urllib.parse import parse_qs
+from urllib.parse import urlsplit
 
 import pytest
 from flask_babel import get_locale
@@ -20,6 +24,42 @@ def test_locale_selection(app, language, expected):
 def test_public_endpoints(app, session, path):
     response = app.test_client().get(path)
     assert response.status_code == 200
+
+
+@pytest.mark.parametrize("prefix", ["", "/dashboard"])
+def test_evolution_uses_request_routes(app, session, monkeypatch, prefix):
+    monkeypatch.setitem(app.config, "INSTANCE_URL", "http://localhost:5005")
+    response = app.test_client().get(
+        "/evolution",
+        base_url="http://localhost:5105",
+        environ_overrides={"SCRIPT_NAME": prefix},
+    )
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    for kind, processor in [
+        ("threats", "threat_average_on_date"),
+        ("vulnerabilities", "vulnerability_average_on_date"),
+    ]:
+        url = json.loads(re.search(rf'{kind}: ("[^"]+")', html).group(1))
+        parsed = urlsplit(url)
+        assert parsed.scheme == parsed.netloc == ""
+        assert parsed.path == f"{prefix}/stats/{kind}.json"
+        assert parse_qs(parsed.query) == {"processor": [processor], "days": ["180"]}
+
+
+@pytest.mark.parametrize(
+    "kind,processor",
+    [
+        ("threats", "threat_average_on_date"),
+        ("vulnerabilities", "vulnerability_average_on_date"),
+    ],
+)
+def test_empty_evolution_statistics(app, session, kind, processor):
+    response = app.test_client().get(
+        f"/stats/{kind}.json", query_string={"processor": processor, "days": 180}
+    )
+    assert response.status_code == 200
+    assert response.json == []
 
 
 @pytest.mark.parametrize("token,status", [(None, 401), ("invalid", 403)])

@@ -2,12 +2,12 @@ function drawRisksChart() {
   let allRisks = [];
 
   let ctx_risks_info = document.getElementById("canvas-risks-info").getContext("2d");
-  let configInfoRisks = cloneDeep(config_base_bar_chart_risks);
+  let configInfoRisks = Chart.helpers.clone(config_base_bar_chart_risks);
   let exportInfoRisksPNG = document.getElementById("exportInfoRisksPNG");
   let exportInfoRisksCSV = document.getElementById("exportInfoRisksCSV");
 
   let ctx_risks_op = document.getElementById("canvas-risks-op").getContext("2d");
-  let configOPRisks = cloneDeep(config_base_bar_chart_risks);
+  let configOPRisks = Chart.helpers.clone(config_base_bar_chart_risks);
   let exportOpRisksPNG = document.getElementById("exportOpRisksPNG");
   let exportOpRisksCSV = document.getElementById("exportOpRisksCSV");
 

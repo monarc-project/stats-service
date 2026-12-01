@@ -25,7 +25,7 @@ function drawVulnerabilitiesChart() {
       }
   };
 
-  let config = cloneDeep(config_base_bar_chart);
+  let config = Chart.helpers.clone(config_base_bar_chart);
   config.options.onClick = specificOptions.onClick;
 
   fetch("stats/vulnerabilities.json?processor=vulnerability_average_on_date&last_stats=1", {

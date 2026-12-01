@@ -1,6 +1,6 @@
-function drawEvolutionChart() {
+function drawEvolutionChart(urls) {
   let allThreats = [];
-  let config_threats = cloneDeep(config_base_evolution_chart);
+  let config_threats = Chart.helpers.clone(config_base_evolution_chart);
   let ctx_threats = document.getElementById("canvas-threatsEvolution").getContext("2d");
   let displayThreatsEvolutionBy = document.getElementById("displayThreatsEvolutionBy")
   let orderThreatsEvolutionBy = document.getElementById("orderThreatsEvolutionBy")
@@ -13,7 +13,7 @@ function drawEvolutionChart() {
   }
 
   let allVulnerabilities = [];
-  let config_vulnerabilities = cloneDeep(config_base_evolution_chart);
+  let config_vulnerabilities = Chart.helpers.clone(config_base_evolution_chart);
   let ctx_vulnerabilities = document.getElementById("canvas-vulnerabilitiesEvolution").getContext("2d");
   let displayVulnerabilitiesEvolutionBy = document.getElementById("displayVulnerabilitiesEvolutionBy")
   let orderVulnerabilitiesEvolutionBy = document.getElementById("orderVulnerabilitiesEvolutionBy")
@@ -26,7 +26,7 @@ function drawEvolutionChart() {
   }
 
   // fetch stats for threats (averages per threats per date)  and display the chart
-  fetch(SITE_ROOT + "/stats/threats.json?processor=threat_average_on_date&days=180", {
+  fetch(urls.threats, {
     method: "GET",
     headers: {
       'Content-Type': 'application/json',
@@ -83,7 +83,7 @@ function drawEvolutionChart() {
   };
 
   // fetch stats for vulnerabilities (averages per vulnerabilities per date)  and display the chart
-  fetch(SITE_ROOT + "/stats/vulnerabilities.json?processor=vulnerability_average_on_date&days=180", {
+  fetch(urls.vulnerabilities, {
     method: "GET",
     headers: {
       'Content-Type': 'application/json',
